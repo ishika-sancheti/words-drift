@@ -22,7 +22,7 @@ subreddits_list_path=r"C:\Users\Ishika\words-drift\data\subreddit_dictionary.jso
 words_list_path=r"C:\Users\Ishika\words-drift\data\word_dictionary.json"
 
 output_dir=Path(r"C:\Users\Ishika\words-drift\data\processed")
-output_dir.mkdir(exist_ok=True)              #create a new dir if it doesnt exist exist_ok=true
+output_dir.mkdir(exist_ok=True)              #create a new folder if it doesnt exist exist_ok=true
 recursive=False
 
 with open(subreddits_list_path) as sr_list:			#this will give us the list of subreddits in which the words are to be searched
@@ -44,7 +44,7 @@ def processFile(path: str):
 		print(f"Skipping {path}, already processed")
 		return
 	   
-	category_dirs={}								#creating a separate dir for every category
+	category_dirs={}								#creating a separate folder for every category
 	for category in words_list:
 		category_dir=output_dir/category
 		category_dir.mkdir(parents=True, exist_ok=True)
@@ -84,18 +84,19 @@ def processFile(path: str):
 				if subreddit in subreddits_list[category]:	
 					subreddit_post_counter[category][subreddit]+=1
 					body=row["body"].lower()
-					for word, pattern in patterns[category].items():									#find the word from lists, in the body				
-						if word in body and pattern.search(body):
-							word_counter[category][word]+=1           		#update the counter for the word in the resp subreddit		
+					for word, pattern in patterns[category].items():	    #find the word from lists, in the body				
+						if word in body:
+							word_counter[category][word]+=len(pattern.findall(body))           		#update the counter for the every instance of the word in the resp subreddit		
+							#prev only counted the comment in which the word appeared, now it counts how many times the word appears
 			if subreddit not in all_niche:
 				non_niche_seen+=1
 				if non_niche_seen%10==0:
 					sampled_total+=1
 					body=row["body"].lower()
 					for category in patterns:
-						for word, pattern in patterns[category].items():									#find the word from lists, in the body				
+						for word, pattern in patterns[category].items():		    #find the word from lists, in the body				
 							if word in body and pattern.search(body):
-								sitewide_counter[category][word]+=1
+								sitewide_counter[category][word]+=len(pattern.findall(body))
 		
 		progressLog.logProgress("\n")
 		for category in words_list:
